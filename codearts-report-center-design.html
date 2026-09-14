@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeArts TUI /report-center 交互设计方案</title>
+<style>
+  :root {
+    --page-bg:#f5f5f3;
+    --page-surface:#ffffff;
+    --page-border:#e2e2de;
+    --page-text:#1a1a18;
+    --page-muted:#6b6b65;
+    --page-faint:#aaa9a2;
+    --page-tag-bg:#efefec;
+    --accent:#c96a2a;
+    --accent-soft:#fef3ea;
+
+    --t-bg:#0e0e0e;
+    --t-bg2:#161616;
+    --t-bg3:#1c1c1c;
+    --t-bg4:#232323;
+    --t-border:#282828;
+    --t-border2:#353535;
+    --t-orange:#fab283;
+    --t-blue:#5c9cf5;
+    --t-purple:#9d7cd8;
+    --t-green:#9ece6a;
+    --t-red:#f7768e;
+    --t-yellow:#e0af68;
+    --t-cyan:#7dcfff;
+    --t-text:#a9b1d6;
+    --t-dim:#7f88b7;
+    --t-muted:#3a3f5c;
+    --t-white:#c0caf5;
+
+    --font-mono:'JetBrains Mono','Fira Code','Cascadia Code','Consolas',monospace;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;
+  }
+
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--font-sans); background:var(--page-bg); color:var(--page-text); font-size:14px; line-height:1.6; }
+  .doc-header { background:var(--page-surface); border-bottom:1px solid var(--page-border); padding:40px 52px 32px; }
+  .doc-header h1 { font-size:22px; font-weight:600; letter-spacing:-.02em; margin-bottom:6px; }
+  .doc-header h1 code { font-family:var(--font-mono); font-size:18px; font-weight:400; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:4px; }
+  .doc-header p { color:var(--page-muted); font-size:13px; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .meta-tag { font-size:11px; color:var(--page-muted); padding:3px 10px; background:var(--page-tag-bg); border:1px solid var(--page-border); border-radius:4px; }
+  .meta-tag b { color:var(--page-text); font-weight:500; }
+  .doc-body { padding:36px 52px 60px; max-width:960px; }
+  .section { margin-bottom:52px; }
+  .section-title { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--page-muted); font-weight:500; margin-bottom:18px; padding-bottom:8px; border-bottom:1px solid var(--page-border); }
+  .section-title .num { color:var(--accent); }
+  .step { display:flex; gap:18px; }
+  .step-num { flex-shrink:0; width:24px; height:24px; border:1px solid var(--page-border); border-radius:4px; background:var(--page-surface); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--page-muted); margin-top:2px; font-family:var(--font-mono); }
+  .step-content { flex:1; min-width:0; }
+  .step-label { font-size:13px; color:var(--page-muted); margin-bottom:10px; line-height:1.5; }
+  .step-label b { color:var(--page-text); font-weight:500; }
+  .step-note { margin-top:10px; font-size:12px; color:var(--page-muted); line-height:1.7; padding:8px 12px; background:var(--page-tag-bg); border-left:3px solid var(--page-border); border-radius:0 4px 4px 0; }
+  .step-note b { color:var(--page-text); font-weight:500; }
+  code { font-family:var(--font-mono); font-size:.92em; }
+  .step-note code, .flow-b code, .spec-table code { color:var(--accent); background:var(--accent-soft); padding:1px 5px; border-radius:3px; }
+
+  .flow-table { width:100%; }
+  .flow-row { display:flex; gap:12px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--page-border); }
+  .flow-row:last-child { border-bottom:0; }
+  .flow-n { width:28px; height:22px; flex-shrink:0; background:var(--page-tag-bg); border:1px solid var(--page-border); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--page-muted); font-family:var(--font-mono); margin-top:1px; }
+  .flow-b { flex:1; font-size:13px; color:var(--page-muted); line-height:1.6; }
+  .flow-b b { color:var(--page-text); font-weight:500; }
+
+  .tui-wrap { background:var(--t-bg); border-radius:8px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.12); font-family:var(--font-mono); }
+  .tui-bar { background:var(--t-bg2); padding:9px 14px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--t-border); }
+  .tui-dots { display:flex; gap:6px; }
+  .tui-dot { width:12px; height:12px; border-radius:50%; }
+  .tui-dot.r { background:#ff5f57; }.tui-dot.y { background:#febc2e; }.tui-dot.g { background:#28c840; }
+  .tui-wt { flex:1; text-align:center; font-size:12px; color:var(--t-dim); }
+  .tui-main { min-height:260px; position:relative; display:flex; }
+  .tui-msgs { flex:1; padding:14px 18px; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .tui-input { border-top:1px solid var(--t-border); }
+  .tui-iline { min-height:40px; padding:9px 14px; display:flex; align-items:center; border-left:2px solid var(--t-blue); background:var(--t-bg2); color:var(--t-white); font-size:12px; }
+  .tui-status { background:var(--t-bg2); border-top:1px solid var(--t-border); padding:5px 14px; display:flex; justify-content:space-between; gap:12px; font-size:11px; color:var(--t-dim); }
+  .tui-sl,.tui-sr { display:flex; align-items:center; gap:10px; }
+  .agent-lbl { color:var(--t-orange); }
+  .t-kbd { color:var(--t-white); }
+  .tm { color:var(--t-text); font-size:12px; line-height:1.85; }
+  .tc-dim { color:var(--t-dim); }.tc-white { color:var(--t-white); }.tc-orange { color:var(--t-orange); }.tc-green { color:var(--t-green); }.tc-red { color:var(--t-red); }.tc-yellow { color:var(--t-yellow); }.tc-blue { color:var(--t-blue); }.tc-purple { color:var(--t-purple); }
+  .t-cursor { display:inline-block; width:7px; height:13px; margin-left:1px; background:var(--t-white); border-radius:1px; opacity:.85; }
+
+  .suggest { margin-top:4px; max-width:600px; background:var(--t-bg3); border:1px solid var(--t-border2); border-radius:5px; overflow:hidden; }
+  .suggest-row { display:grid; grid-template-columns:18px 150px 1fr; gap:8px; padding:7px 10px; font-size:11px; color:var(--t-dim); }
+  .suggest-row.active { background:rgba(250,178,131,.15); color:var(--t-white); }
+  .suggest-key { color:var(--t-orange); }.suggest-desc { color:var(--t-dim); }
+  .notice { margin:7px 0; padding:7px 10px; border-left:3px solid var(--t-green); background:rgba(158,206,106,.07); font-size:11px; line-height:1.65; color:var(--t-dim); }
+  .notice.warn { border-left-color:var(--t-yellow); background:rgba(224,175,104,.07); }
+  .notice b { color:var(--t-white); font-weight:400; }
+
+  .modal-scrim { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(14,14,14,.66); }
+  .select-modal { width:min(590px,100%); background:var(--t-bg2); border:1px solid var(--t-border2); border-radius:7px; overflow:hidden; box-shadow:0 18px 48px rgba(0,0,0,.42); }
+  .modal-head { padding:10px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--t-border); color:var(--t-white); font-size:12px; }
+  .modal-esc { color:var(--t-dim); font-size:11px; }
+  .modal-sub { padding:8px 12px 6px; color:var(--t-dim); font-size:10px; }
+  .target-row { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:8px 12px; font-size:12px; color:var(--t-text); }
+  .target-row.active { background:var(--t-orange); color:#1a0800; }
+  .target-row.active .target-desc, .target-row.active .target-host, .target-row.active .target-mark { color:#1a0800; opacity:.66; }
+  .target-title { color:var(--t-white); }.target-desc { color:var(--t-dim); font-size:10px; margin-top:2px; }.target-host { color:var(--t-blue); font-size:10px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }.target-mark { color:var(--t-orange); }
+  .modal-foot { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 12px; border-top:1px solid var(--t-border); color:var(--t-dim); font-size:10px; }
+
+  .url-block { margin-top:10px; padding:10px 12px; background:#1a1a1a; border-radius:5px; color:var(--t-text); font:11px/1.7 var(--font-mono); overflow-wrap:anywhere; }
+  .url-label { color:var(--t-dim); }
+  .url-link { color:var(--t-blue); }
+  .table-wrap { border:1px solid var(--page-border); border-radius:6px; overflow:hidden; background:var(--page-surface); }
+  .spec-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .spec-table th { padding:8px 14px; text-align:left; color:var(--page-muted); background:var(--page-tag-bg); font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.07em; border-bottom:1px solid var(--page-border); }
+  .spec-table td { padding:9px 14px; color:var(--page-muted); line-height:1.55; vertical-align:top; border-bottom:1px solid var(--page-border); }
+  .spec-table tr:last-child td { border-bottom:0; }
+  .spec-table td:first-child { width:132px; color:var(--page-text); font-weight:500; }
+  .code-block { padding:16px 18px; overflow-x:auto; border-radius:6px; background:#1a1a1a; color:#a9b1d6; font:12px/1.8 var(--font-mono); }
+  .ck { color:#9d7cd8; }.cs { color:#9ece6a; }.ct { color:#7dcfff; }.cn { color:#fab283; }.cv { color:#e0af68; }.cc { color:#7f88b7; }
+
+  @media (max-width:760px) {
+    .doc-header { padding:30px 24px 24px; }.doc-body { padding:28px 24px 48px; }.step { gap:12px; }.tui-status { align-items:flex-start; flex-direction:column; }.target-host { white-space:normal; }.suggest-row { grid-template-columns:16px 1fr; }.suggest-desc { grid-column:2; }
+  }
+</style>
+</head>
+<body>
+<header class="doc-header">
+  <h1>CodeArts TUI <code>/report-center</code> 交互设计方案</h1>
+  <p>站点路由 · 华为云举报中心与国际站工单入口 · 系统浏览器唤起</p>
+  <div class="meta">
+    <span class="meta-tag">版本 <b>v1.0</b></span>
+    <span class="meta-tag">平台 <b>CodeArts TUI</b></span>
+    <span class="meta-tag">命令 <b>/report-center</b></span>
+    <span class="meta-tag">目标 <b>外部举报/工单路由</b></span>
+  </div>
+</header>
+
+<main class="doc-body">
+  <section class="section">
+    <div class="section-title"><span class="num">00</span> &nbsp;需求定义与整体流程</div>
+    <div class="flow-table">
+      <div class="flow-row"><div class="flow-n">1</div><div class="flow-b">用户主动输入 <code>/report-center</code>，表示需要进入华为云的举报中心或国际站工单入口。</div></div>
+      <div class="flow-row"><div class="flow-n">2</div><div class="flow-b">TUI 打开一个<strong>单层站点选择浮窗</strong>；当前站点/locale 决定默认高亮，但用户始终可切换目标。</div></div>
+      <div class="flow-row"><div class="flow-n">3</div><div class="flow-b">用户按 <code>Enter</code> 后，系统浏览器打开对应页面；终端只保留一条已打开提示，不在 TUI 内收集举报或工单内容。</div></div>
+      <div class="flow-row"><div class="flow-n">4</div><div class="flow-b">若系统浏览器不可用，TUI 输出可复制的完整 URL；按 <code>Esc</code> 取消时不产生任何外部跳转。</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">01</span> &nbsp;步骤一 · Slash Command 发现</div>
+    <div class="step"><div class="step-num">1</div><div class="step-content">
+      <div class="step-label"><b>用户在输入框键入 <code>/report</code></b>。补全列表说明这是一条外部服务入口命令，而不是在终端内填写举报内容。</div>
+      <div class="tui-wrap">
+        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
+        <div class="tui-main"><div class="tui-msgs">
+          <div class="tm tc-dim">Agent：登录页改动已完成，等待下一步。</div>
+          <div class="suggest">
+            <div class="suggest-row active"><span class="suggest-key">›</span><span class="tc-white">/report-center</span><span class="suggest-desc">Open Huawei Cloud report center or service tickets</span></div>
+          </div>
+        </div></div>
+        <div class="tui-input"><div class="tui-iline">❯ /report<span class="t-cursor"></span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Command</span><span>1 match</span></div><div class="tui-sr"><span><span class="t-kbd">Enter</span> select</span><span><span class="t-kbd">Esc</span> cancel</span></div></div>
+      </div>
+      <div class="step-note">命令描述直接说明会打开外部站点，避免用户误以为举报内容会进入当前 Session 或被 Agent 读取。</div>
+    </div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">02</span> &nbsp;步骤二 · 选择目标站点</div>
+    <div class="step"><div class="step-num">2</div><div class="step-content">
+      <div class="step-label"><b>执行命令后只打开一个选择浮窗</b>。默认高亮读取当前 CodeArts 站点配置；本例为中国站，但用户可通过方向键切换国际站。</div>
+      <div class="tui-wrap">
+        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
+        <div class="tui-main"><div class="tui-msgs"><div class="tm tc-dim">当前对话留在后方；未确认前不会打开浏览器。</div></div>
+          <div class="modal-scrim"><div class="select-modal">
+            <div class="modal-head"><span>Report Center</span><span class="modal-esc">esc</span></div>
+            <div class="modal-sub">Choose a Huawei Cloud destination</div>
+            <div class="target-row active"><span class="target-mark">›</span><div><div class="target-title">China site</div><div class="target-desc">Huawei Cloud Report Center</div><div class="target-host">www.huaweicloud.com/report/index.html</div></div></div>
+            <div class="target-row"><span class="target-mark"></span><div><div class="target-title">International site</div><div class="target-desc">Huawei Cloud Service Tickets</div><div class="target-host">console-intl.huaweicloud.com/ticket/</div></div></div>
+            <div class="modal-foot"><span><span class="t-kbd">↑↓</span> move</span><span><span class="t-kbd">Enter</span> open in browser</span><span><span class="t-kbd">Esc</span> close</span></div>
+          </div></div>
+        </div>
+        <div class="tui-input"><div class="tui-iline">❯ /report-center<span class="t-cursor"></span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span>China site selected</span></div><div class="tui-sr"><span>site default</span></div></div>
+      </div>
+      <div class="step-note">只有这一次站点决策，不再追加确认弹窗。用户的 <code>Enter</code> 既表示选择目标，也表示允许打开该外部页面。</div>
+    </div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">03</span> &nbsp;步骤三 · 中国站举报中心</div>
+    <div class="step"><div class="step-num">3</div><div class="step-content">
+      <div class="step-label"><b>默认站点为中国站时，按 <code>Enter</code> 直接唤起华为云举报中心</b>。弹窗关闭，用户立即回到原来的对话流。</div>
+      <div class="tui-wrap">
+        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
+        <div class="tui-main"><div class="tui-msgs">
+          <div class="notice"><b>Opened Huawei Cloud Report Center</b><br>China site opened in your browser.</div>
+          <div class="tm tc-dim">外部页面已打开；当前 Session 和 Agent 执行不受影响。</div>
+          <div class="tm"><span class="tc-orange">$</span> git diff -- src/Login.tsx</div>
+        </div></div>
+        <div class="tui-input"><div class="tui-iline">❯ 继续检查登录页<span class="t-cursor"></span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>browser handoff complete</span></div></div>
+      </div>
+      <div class="url-block"><span class="url-label">China site</span><br><span class="url-link">https://www.huaweicloud.com/report/index.html</span></div>
+    </div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">04</span> &nbsp;步骤四 · 国际站工单入口</div>
+    <div class="step"><div class="step-num">4</div><div class="step-content">
+      <div class="step-label"><b>用户在站点选择中移到 International site 后按 <code>Enter</code></b>。TUI 打开华为云国际站的 Service Tickets 页面，而不是中国站举报中心。</div>
+      <div class="tui-wrap">
+        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
+        <div class="tui-main"><div class="tui-msgs">
+          <div class="notice"><b>Opened Huawei Cloud Service Tickets</b><br>International site opened in your browser.</div>
+          <div class="tm tc-dim">浏览器接管后，终端继续保持可输入状态。</div>
+        </div></div>
+        <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>International site</span></div></div>
+      </div>
+      <div class="url-block"><span class="url-label">International site</span><br><span class="url-link">https://console-intl.huaweicloud.com/ticket/?locale=en-us#/ticketindex/serviceTickets</span></div>
+    </div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">05</span> &nbsp;步骤五 · 取消与浏览器不可用</div>
+    <div class="step"><div class="step-num">5</div><div class="step-content">
+      <div class="step-label"><b>取消不产生副作用；浏览器打开失败时提供降级入口</b>。命令不试图在终端中复刻举报中心或工单表单。</div>
+      <div class="tui-wrap">
+        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
+        <div class="tui-main"><div class="tui-msgs">
+          <div class="notice warn"><b>Couldn't open the browser</b><br>Copy the destination URL and open it manually.</div>
+          <div class="tm tc-blue">https://www.huaweicloud.com/report/index.html</div>
+          <div class="tm tc-dim">Esc from the selector simply closes it; no URL is opened and no notice is added.</div>
+        </div></div>
+        <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-yellow">browser unavailable</span></div><div class="tui-sr"><span><span class="t-kbd">C</span> copy URL</span><span><span class="t-kbd">Esc</span> dismiss</span></div></div>
+      </div>
+      <div class="step-note">外部浏览器是否可用由运行环境决定。降级时 URL 必须完整、可复制，并且不自动重试或写入用户输入。</div>
+    </div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">06</span> &nbsp;交互规则与边界</div>
+    <div class="table-wrap"><table class="spec-table"><thead><tr><th>模块</th><th>规则</th><th>交互表现</th></tr></thead><tbody>
+      <tr><td>触发</td><td>仅用户主动输入 <code>/report-center</code> 时触发</td><td>不由 Agent 自动唤起，不打断当前任务</td></tr>
+      <tr><td>默认站点</td><td>读取当前 CodeArts 站点或 locale 作为默认高亮</td><td>用户可用 <code>↑↓</code> 显式覆盖</td></tr>
+      <tr><td>确认</td><td><code>Enter</code> 选择并打开目标</td><td>站点选择和浏览器跳转合并为一次确认</td></tr>
+      <tr><td>取消</td><td><code>Esc</code> 关闭浮窗</td><td>不打开浏览器，不输出通知，不改变当前 Session</td></tr>
+      <tr><td>外部跳转</td><td>通过系统默认浏览器打开官方 URL</td><td>TUI 只输出轻量已打开状态，不嵌入外部网页</td></tr>
+      <tr><td>降级</td><td>系统浏览器不可用或打开失败</td><td>显示完整 URL，支持 <code>C</code> 复制</td></tr>
+      <tr><td>数据边界</td><td>举报文本、工单内容和登录态都不经过 CodeArts TUI</td><td>保护 Session 上下文，不把外部服务表单混入 Agent 对话</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="num">07</span> &nbsp;状态模型与数据结构</div>
+    <div class="code-block"><span class="ck">type</span> ReportCenterTarget = <span class="cs">'china'</span> | <span class="cs">'international'</span>
+<span class="ck">type</span> OpenState = <span class="cs">'idle'</span> | <span class="cs">'selecting'</span> | <span class="cs">'opened'</span> | <span class="cs">'browser-unavailable'</span>
+
+<span class="ck">interface</span> ReportCenterDestination {
+  <span class="ct">id</span>: ReportCenterTarget
+  <span class="ct">label</span>: <span class="cs">'China site'</span> | <span class="cs">'International site'</span>
+  <span class="ct">purpose</span>: <span class="cs">'report-center'</span> | <span class="cs">'service-tickets'</span>
+  <span class="ct">url</span>: <span class="cs">string</span>
+}
+
+<span class="ck">const</span> destinations = {
+  <span class="ct">china</span>: { <span class="ct">url</span>: <span class="cs">'https://www.huaweicloud.com/report/index.html'</span> },
+  <span class="ct">international</span>: { <span class="ct">url</span>: <span class="cs">'https://console-intl.huaweicloud.com/ticket/?locale=en-us#/ticketindex/serviceTickets'</span> }
+}</div>
+  </section>
+</main>
+</body>
+</html>

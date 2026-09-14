@@ -469,6 +469,7 @@ grep -n "id=\"s-m" file.html | head    # 快速列出所有 section
 | commit | 内容 |
 |---|---|
 | *(2026-08-27)* | `codearts-bash-background-design.html` 按反馈修正 `/task` 与前台提示细节：`/task` 弹窗中 running 改用主题紫色、done 保持绿色；全页移除 attach summary / 附加摘要入口和数据字段；前台提示文案改为更自然的 `Press Ctrl+B to run in the background.`；失败状态去掉 `2 failed · LoginButton disabled state mismatch` 明细，并刷新缩略图。 |
+| *(2026-09-14)* | 新增 `codearts-report-center-design.html`：CodeArts TUI `/report-center` 交互方案。命令以单层浮窗提供中国站华为云举报中心与国际站 Service Tickets 两条入口；站点/locale 仅决定默认高亮，用户可显式切换，`Enter` 唤起系统浏览器、`Esc` 无副作用退出、浏览器不可用时展示可复制 URL。GitHub Pages 首页 CLI 分组新增卡片，页面总数更新为 27，并生成对应缩略图。 |
 | *(2026-08-29)* | `codearts-bash-background-design.html` 根据反馈简化前台 Bash 运行态：删除 `Foreground command` / `Bash is running in front` 解释面板，改为与后台命令一致的双灰底 `Bash(command)` + `Press Ctrl+B to run in the background.` 信息分区；完成态移除 `dist/ generated` 文案，并刷新缩略图。 |
 | *(2026-08-27)* | `codearts-bash-background-design.html` 按 OpenCode TUI 结构补充独立的 Session Sidebar 说明章节：不在每个 Bash 状态 mockup 重复右栏；单独展示右栏出现条件、Session/Workspace、Context、MCP、LSP、Todo、Modified Files 内容及其与 `/task` 弹窗的职责边界，并刷新缩略图。 |
 | *(2026-08-27)* | `codearts-bash-background-design.html` 去掉前台 Bash 转后台的 15 秒门槛：前台命令运行期间用户任意时刻都可按 `Ctrl+B` 转为后台命令；第 04 节标题、说明、mockup、Claude 对齐说明和规则表均改为“anytime / 不需要等待”，并刷新缩略图。 |
