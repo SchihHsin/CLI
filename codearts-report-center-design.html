@@ -195,27 +195,7 @@
   </section>
 
   <section class="section">
-    <div class="section-title"><span class="num">04</span> &nbsp;步骤四 · 路由不可用</div>
-    <div class="step"><div class="step-num">4</div><div class="step-content">
-      <div class="step-label"><b>账号资料没有有效注册区域时，弹窗不提供链接</b>。系统不使用当前 IP、终端语言或浏览器 locale 猜测站点。</div>
-      <div class="tui-wrap">
-        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
-        <div class="tui-main"><div class="tui-msgs"><div class="tm"><span class="tc-orange">›</span> /report-center</div></div>
-          <div class="tui-backdrop"><div class="tui-modal">
-            <div class="tui-modal-head"><span>Report Center</span><span class="tui-modal-esc">esc</span></div>
-            <div class="tui-modal-copy">Unable to open Report Center. Your account region could not be resolved.</div>
-            <div class="tui-modal-actions"><span class="tui-modal-primary">OK</span></div>
-          </div></div>
-        </div>
-        <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-yellow">unavailable</span></div><div class="tui-sr"><span><span class="t-kbd">Esc</span> close</span></div></div>
-      </div>
-      <div class="step-note">缺失状态不提供备用网址或手动站点选择；需由账号服务修正资料后再执行命令。</div>
-    </div></div>
-  </section>
-
-  <section class="section">
-    <div class="section-title"><span class="num">06</span> &nbsp;交互规则与边界</div>
+    <div class="section-title"><span class="num">04</span> &nbsp;交互规则与边界</div>
     <div class="table-wrap"><table class="spec-table"><thead><tr><th>模块</th><th>规则</th><th>交互表现</th></tr></thead><tbody>
       <tr><td>触发</td><td>仅用户主动输入 <code>/report-center</code> 时触发</td><td>不由 Agent 自动唤起，不打断当前任务</td></tr>
       <tr><td>路由依据</td><td>读取账号资料中的 <code>registrationRegion</code>，该结果由注册时 IP 归属沉淀</td><td>只使用中国区/国际区结果；不展示原始 IP，不读取当前 IP</td></tr>
@@ -223,16 +203,15 @@
       <tr><td>区域映射</td><td>中国区账号 → 举报中心；国际区账号 → Service Tickets</td><td>站点、locale、终端语言不会改变账号路由</td></tr>
       <tr><td>外部跳转</td><td>用户点击弹窗链接后，通过系统默认浏览器打开官方 URL</td><td>链接可点击；浏览器失败由操作系统处理，不额外弹出第二层提示</td></tr>
       <tr><td>复制与关闭</td><td><code>Copy link</code> 复制 URL；<code>OK</code> 或 <code>Esc</code> 关闭</td><td>关闭不打开外部页面，也不改变当前 Session</td></tr>
-      <tr><td>区域缺失</td><td>账号资料没有有效的注册区域</td><td>显示解析失败提示，不基于当前 IP 猜测，也不打开任何 URL</td></tr>
       <tr><td>数据边界</td><td>举报文本、工单内容和登录态都不经过 CodeArts TUI</td><td>保护 Session 上下文，不把外部服务表单混入 Agent 对话</td></tr>
     </tbody></table></div>
   </section>
 
   <section class="section">
-    <div class="section-title"><span class="num">07</span> &nbsp;状态模型与数据结构</div>
+    <div class="section-title"><span class="num">05</span> &nbsp;状态模型与数据结构</div>
     <div class="code-block"><span class="ck">type</span> AccountRegion = <span class="cs">'china'</span> | <span class="cs">'international'</span>
 <span class="ck">type</span> ReportCenterTarget = AccountRegion
-<span class="ck">type</span> OpenState = <span class="cs">'idle'</span> | <span class="cs">'resolving-region'</span> | <span class="cs">'link-ready'</span> | <span class="cs">'link-opened'</span> | <span class="cs">'region-unavailable'</span>
+<span class="ck">type</span> OpenState = <span class="cs">'idle'</span> | <span class="cs">'resolving-region'</span> | <span class="cs">'link-ready'</span> | <span class="cs">'link-opened'</span>
 
 <span class="ck">interface</span> AccountRoute {
   <span class="ct">registrationRegion</span>: AccountRegion <span class="cc">// derived at account registration; no raw IP in TUI</span>
