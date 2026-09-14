@@ -94,9 +94,6 @@
   .notice.warn { border-left-color:var(--t-yellow); background:rgba(224,175,104,.07); }
   .notice b { color:var(--t-white); font-weight:400; }
 
-  .url-block { margin-top:10px; padding:10px 12px; background:#1a1a1a; border-radius:5px; color:var(--t-text); font:11px/1.7 var(--font-mono); overflow-wrap:anywhere; }
-  .url-label { color:var(--t-dim); }
-  .url-link { color:var(--t-blue); }
   .table-wrap { border:1px solid var(--page-border); border-radius:6px; overflow:hidden; background:var(--page-surface); }
   .spec-table { width:100%; border-collapse:collapse; font-size:12px; }
   .spec-table th { padding:8px 14px; text-align:left; color:var(--page-muted); background:var(--page-tag-bg); font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.07em; border-bottom:1px solid var(--page-border); }
@@ -156,19 +153,19 @@
   <section class="section">
     <div class="section-title"><span class="num">02</span> &nbsp;步骤二 · 根据账号区域自动路由</div>
     <div class="step"><div class="step-num">2</div><div class="step-content">
-      <div class="step-label"><b>执行命令后，系统直接读取账号的注册区域</b>。注册区域在开户时依据注册 IP 归属写入账号资料；TUI 只获取中国区或国际区这一结果，不展示、复制或重新定位原始 IP。</div>
+      <div class="step-label"><b>执行命令后，系统直接解析并打开对应服务</b>。注册区域在开户时依据注册 IP 归属写入账号资料；这是内部路由依据，不作为 TUI 中的可见信息。</div>
       <div class="tui-wrap">
         <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
         <div class="tui-main"><div class="tui-msgs">
           <div class="tm"><span class="tc-orange">›</span> /report-center</div>
-          <div class="tm tc-dim">Resolving account region ...</div>
-          <div class="notice"><b>Account region: China</b><br>Opening Huawei Cloud Report Center in your browser.</div>
+          <div class="tm tc-dim">Opening service in your browser ...</div>
+          <div class="notice"><b>Opening Huawei Cloud Report Center</b><br>Your current Session remains available.</div>
           <div class="tm tc-dim">Browser handoff in progress; the current Session remains available.</div>
         </div></div>
         <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span>China route</span></div><div class="tui-sr"><span>account registration region</span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span>opening</span></div><div class="tui-sr"><span>browser handoff</span></div></div>
       </div>
-      <div class="step-note">路由是命令执行的一部分，不要求用户再次选择。账号区域缺失或不可识别时，系统不根据当前 IP 猜测站点，而是输出区域解析失败提示。</div>
+      <div class="step-note">路由是命令执行的一部分，不要求用户再次选择，也不向用户展示账号归属。账号区域缺失或不可识别时，系统不根据当前 IP 猜测站点，而是输出区域解析失败提示。</div>
     </div></div>
   </section>
 
@@ -179,14 +176,13 @@
       <div class="tui-wrap">
         <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
         <div class="tui-main"><div class="tui-msgs">
-          <div class="notice"><b>Opened Huawei Cloud Report Center</b><br>China site opened in your browser.</div>
+          <div class="notice"><b>Opened Huawei Cloud Report Center</b><br>The service opened in your browser.</div>
           <div class="tm tc-dim">外部页面已打开；当前 Session 和 Agent 执行不受影响。</div>
           <div class="tm"><span class="tc-orange">$</span> git diff -- src/Login.tsx</div>
         </div></div>
         <div class="tui-input"><div class="tui-iline">❯ 继续检查登录页<span class="t-cursor"></span></div></div>
         <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>browser handoff complete</span></div></div>
       </div>
-      <div class="url-block"><span class="url-label">China site</span><br><span class="url-link">https://www.huaweicloud.com/report/index.html</span></div>
     </div></div>
   </section>
 
@@ -197,13 +193,12 @@
       <div class="tui-wrap">
         <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
         <div class="tui-main"><div class="tui-msgs">
-          <div class="notice"><b>Opened Huawei Cloud Service Tickets</b><br>International site opened in your browser.</div>
+          <div class="notice"><b>Opened Huawei Cloud Service Tickets</b><br>The service opened in your browser.</div>
           <div class="tm tc-dim">浏览器接管后，终端继续保持可输入状态。</div>
         </div></div>
         <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>International site</span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>browser handoff complete</span></div></div>
       </div>
-      <div class="url-block"><span class="url-label">International site</span><br><span class="url-link">https://console-intl.huaweicloud.com/ticket/?locale=en-us#/ticketindex/serviceTickets</span></div>
     </div></div>
   </section>
 
