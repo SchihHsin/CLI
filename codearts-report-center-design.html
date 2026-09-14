@@ -93,6 +93,16 @@
   .notice { margin:7px 0; padding:7px 10px; border-left:3px solid var(--t-green); background:rgba(158,206,106,.07); font-size:11px; line-height:1.65; color:var(--t-dim); }
   .notice.warn { border-left-color:var(--t-yellow); background:rgba(224,175,104,.07); }
   .notice b { color:var(--t-white); font-weight:400; }
+  .tui-backdrop { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(0,0,0,.62); }
+  .tui-modal { width:min(620px,100%); padding:22px 26px 18px; background:#28282d; border:1px solid #3b3b44; box-shadow:0 18px 48px rgba(0,0,0,.48); color:var(--t-text); }
+  .tui-modal-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; color:#f1f1f3; font-size:18px; font-weight:700; }
+  .tui-modal-esc { color:#d5d5d9; font-size:13px; font-weight:500; text-transform:lowercase; }
+  .tui-modal-copy { max-width:540px; color:#e6e6ea; font-size:13px; line-height:1.55; }
+  .tui-modal-copy + .tui-modal-copy { margin-top:16px; }
+  .tui-modal-link { display:block; margin-top:16px; color:#c19bff; font-size:12px; line-height:1.55; overflow-wrap:anywhere; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; }
+  .tui-modal-actions { display:flex; justify-content:flex-end; align-items:center; gap:22px; margin-top:26px; font-size:13px; }
+  .tui-modal-action { color:#e0e0e3; }
+  .tui-modal-primary { min-width:104px; padding:5px 18px; text-align:center; color:#211b2b; background:#b993ff; border:1px solid #d2baff; }
 
   .table-wrap { border:1px solid var(--page-border); border-radius:6px; overflow:hidden; background:var(--page-surface); }
   .spec-table { width:100%; border-collapse:collapse; font-size:12px; }
@@ -111,7 +121,7 @@
 <body>
 <header class="doc-header">
   <h1>CodeArts TUI <code>/report-center</code> 交互设计方案</h1>
-  <p>账号区域自动路由 · 华为云举报中心与国际站工单入口 · 系统浏览器唤起</p>
+  <p>账号区域自动路由 · 华为云举报中心与国际站工单入口 · 与 <code>/docs</code> 一致的链接弹窗</p>
   <div class="meta">
     <span class="meta-tag">版本 <b>v1.0</b></span>
     <span class="meta-tag">平台 <b>CodeArts TUI</b></span>
@@ -126,8 +136,8 @@
     <div class="flow-table">
       <div class="flow-row"><div class="flow-n">1</div><div class="flow-b">用户主动输入 <code>/report-center</code>，表示需要进入华为云的举报中心或国际站工单入口。</div></div>
       <div class="flow-row"><div class="flow-n">2</div><div class="flow-b">系统读取账号资料中由<strong>注册时 IP 归属</strong>沉淀的账号区域，不展示原始 IP，也不使用当前网络位置重新判断。</div></div>
-      <div class="flow-row"><div class="flow-n">3</div><div class="flow-b">中国区账号自动打开华为云举报中心；国际区账号自动打开华为云国际站 Service Tickets。中间不出现站点选择或二次确认。</div></div>
-      <div class="flow-row"><div class="flow-n">4</div><div class="flow-b">浏览器打开失败时，TUI 输出当前自动路由得到的完整 URL，供用户复制后手动打开。</div></div>
+      <div class="flow-row"><div class="flow-n">3</div><div class="flow-b">系统完成无感路由后，打开与 <code>/docs</code> 一致的链接弹窗；弹窗不显示中国区或国际区等账号归属信息。</div></div>
+      <div class="flow-row"><div class="flow-n">4</div><div class="flow-b">用户点击链接在系统浏览器中打开目标服务，或通过 <code>Copy link</code> 复制地址；<code>OK</code> / <code>Esc</code> 仅关闭弹窗。</div></div>
     </div>
   </section>
 
@@ -151,72 +161,56 @@
   </section>
 
   <section class="section">
-    <div class="section-title"><span class="num">02</span> &nbsp;步骤二 · 根据账号区域自动路由</div>
+    <div class="section-title"><span class="num">02</span> &nbsp;步骤二 · 无感路由后显示链接弹窗</div>
     <div class="step"><div class="step-num">2</div><div class="step-content">
-      <div class="step-label"><b>执行命令后，系统直接解析并打开对应服务</b>。注册区域在开户时依据注册 IP 归属写入账号资料；这是内部路由依据，不作为 TUI 中的可见信息。</div>
+      <div class="step-label"><b>执行命令后，系统先在内部完成账号路由，再显示 <code>/docs</code> 同款弹窗</b>。弹窗只呈现可访问的目标链接，不显示账号归属、站点选择或路由过程。</div>
       <div class="tui-wrap">
         <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
-        <div class="tui-main"><div class="tui-msgs">
-          <div class="tm"><span class="tc-orange">›</span> /report-center</div>
-          <div class="tm tc-dim">Opening service in your browser ...</div>
-          <div class="notice"><b>Opening Huawei Cloud Report Center</b><br>Your current Session remains available.</div>
-          <div class="tm tc-dim">Browser handoff in progress; the current Session remains available.</div>
-        </div></div>
+        <div class="tui-main"><div class="tui-msgs"><div class="tm tc-dim">Agent：登录页改动已完成，等待下一步。</div><div class="tm"><span class="tc-orange">›</span> /report-center</div></div>
+          <div class="tui-backdrop"><div class="tui-modal">
+            <div class="tui-modal-head"><span>Report Center</span><span class="tui-modal-esc">esc</span></div>
+            <div class="tui-modal-copy">Open the external service using the link below.</div>
+            <a class="tui-modal-link" href="https://www.huaweicloud.com/report/index.html">https://www.huaweicloud.com/report/index.html</a>
+            <div class="tui-modal-actions"><span class="tui-modal-action">Copy link</span><span class="tui-modal-primary">OK</span></div>
+          </div></div>
+        </div>
         <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span>opening</span></div><div class="tui-sr"><span>browser handoff</span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span>link ready</span></div><div class="tui-sr"><span><span class="t-kbd">Esc</span> close</span></div></div>
       </div>
-      <div class="step-note">路由是命令执行的一部分，不要求用户再次选择，也不向用户展示账号归属。账号区域缺失或不可识别时，系统不根据当前 IP 猜测站点，而是输出区域解析失败提示。</div>
+      <div class="step-note">注册区域在开户时依据注册 IP 归属写入账号资料；它仅用于内部选址，不展示、复制或根据当前网络位置重新判断。</div>
     </div></div>
   </section>
 
   <section class="section">
-    <div class="section-title"><span class="num">03</span> &nbsp;步骤三 · 中国站举报中心</div>
+    <div class="section-title"><span class="num">03</span> &nbsp;步骤三 · 打开、复制与关闭</div>
     <div class="step"><div class="step-num">3</div><div class="step-content">
-      <div class="step-label"><b>账号注册区域为中国区时，命令直接唤起华为云举报中心</b>。不显示中国站或国际站选择，用户立即回到原来的对话流。</div>
-      <div class="tui-wrap">
-        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
-        <div class="tui-main"><div class="tui-msgs">
-          <div class="notice"><b>Opened Huawei Cloud Report Center</b><br>The service opened in your browser.</div>
-          <div class="tm tc-dim">外部页面已打开；当前 Session 和 Agent 执行不受影响。</div>
-          <div class="tm"><span class="tc-orange">$</span> git diff -- src/Login.tsx</div>
-        </div></div>
-        <div class="tui-input"><div class="tui-iline">❯ 继续检查登录页<span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>browser handoff complete</span></div></div>
-      </div>
+      <div class="step-label"><b>链接是唯一的外部跳转入口</b>。用户点击链接时才由系统浏览器打开对应服务；不自动唤起浏览器，也不增加“确认站点”弹窗。</div>
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>操作</th><th>结果</th><th>弹窗状态</th></tr></thead><tbody>
+        <tr><td>点击链接</td><td>系统浏览器打开已经路由好的外部服务</td><td>保留，用户可继续复制或关闭</td></tr>
+        <tr><td>Copy link</td><td>复制完整 URL 到剪贴板</td><td>保留，并显示短暂 copied 提示</td></tr>
+        <tr><td>OK / Esc</td><td>不打开页面、不改变路由</td><td>关闭并回到原 Session</td></tr>
+      </tbody></table></div>
+      <div class="step-note">与 <code>/docs</code> 保持一致：链接视觉上可识别、可点击、可复制；弹窗不占用或污染当前 Agent 对话流。</div>
     </div></div>
   </section>
 
   <section class="section">
-    <div class="section-title"><span class="num">04</span> &nbsp;步骤四 · 国际站工单入口</div>
+    <div class="section-title"><span class="num">04</span> &nbsp;步骤四 · 路由不可用</div>
     <div class="step"><div class="step-num">4</div><div class="step-content">
-      <div class="step-label"><b>账号注册区域为国际区时，命令自动打开华为云国际站 Service Tickets</b>，不会因用户当前网络位置、终端语言或浏览器 locale 改变路由结果。</div>
+      <div class="step-label"><b>账号资料没有有效注册区域时，弹窗不提供链接</b>。系统不使用当前 IP、终端语言或浏览器 locale 猜测站点。</div>
       <div class="tui-wrap">
         <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
-        <div class="tui-main"><div class="tui-msgs">
-          <div class="notice"><b>Opened Huawei Cloud Service Tickets</b><br>The service opened in your browser.</div>
-          <div class="tm tc-dim">浏览器接管后，终端继续保持可输入状态。</div>
-        </div></div>
+        <div class="tui-main"><div class="tui-msgs"><div class="tm"><span class="tc-orange">›</span> /report-center</div></div>
+          <div class="tui-backdrop"><div class="tui-modal">
+            <div class="tui-modal-head"><span>Report Center</span><span class="tui-modal-esc">esc</span></div>
+            <div class="tui-modal-copy">Unable to open Report Center. Your account region could not be resolved.</div>
+            <div class="tui-modal-actions"><span class="tui-modal-primary">OK</span></div>
+          </div></div>
+        </div>
         <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-green">opened</span></div><div class="tui-sr"><span>browser handoff complete</span></div></div>
+        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-yellow">unavailable</span></div><div class="tui-sr"><span><span class="t-kbd">Esc</span> close</span></div></div>
       </div>
-    </div></div>
-  </section>
-
-  <section class="section">
-    <div class="section-title"><span class="num">05</span> &nbsp;步骤五 · 浏览器不可用与区域缺失</div>
-    <div class="step"><div class="step-num">5</div><div class="step-content">
-      <div class="step-label"><b>浏览器打开失败时提供降级入口；账号区域缺失时不猜测路由</b>。命令不试图在终端中复刻举报中心或工单表单。</div>
-      <div class="tui-wrap">
-        <div class="tui-bar"><div class="tui-dots"><span class="tui-dot r"></span><span class="tui-dot y"></span><span class="tui-dot g"></span></div><div class="tui-wt">CodeArts TUI</div></div>
-        <div class="tui-main"><div class="tui-msgs">
-          <div class="notice warn"><b>Couldn't open the browser</b><br>Copy the destination URL and open it manually.</div>
-          <div class="tm tc-blue">https://www.huaweicloud.com/report/index.html</div>
-          <div class="tm tc-dim">The URL matches the account's registration region. No alternate site is offered.</div>
-        </div></div>
-        <div class="tui-input"><div class="tui-iline">❯ <span class="t-cursor"></span></div></div>
-        <div class="tui-status"><div class="tui-sl"><span class="agent-lbl">Report Center</span><span class="tc-yellow">browser unavailable</span></div><div class="tui-sr"><span><span class="t-kbd">C</span> copy URL</span></div></div>
-      </div>
-      <div class="step-note">外部浏览器是否可用由运行环境决定。降级时 URL 必须完整、可复制，并且不自动重试或写入用户输入；若账号区域缺失，则显示“无法确定账号注册区域”，不打开任何 URL。</div>
+      <div class="step-note">缺失状态不提供备用网址或手动站点选择；需由账号服务修正资料后再执行命令。</div>
     </div></div>
   </section>
 
@@ -225,10 +219,10 @@
     <div class="table-wrap"><table class="spec-table"><thead><tr><th>模块</th><th>规则</th><th>交互表现</th></tr></thead><tbody>
       <tr><td>触发</td><td>仅用户主动输入 <code>/report-center</code> 时触发</td><td>不由 Agent 自动唤起，不打断当前任务</td></tr>
       <tr><td>路由依据</td><td>读取账号资料中的 <code>registrationRegion</code>，该结果由注册时 IP 归属沉淀</td><td>只使用中国区/国际区结果；不展示原始 IP，不读取当前 IP</td></tr>
-      <tr><td>自动跳转</td><td>命令执行后直接解析目标并唤起系统浏览器</td><td>无站点选择、无二次确认、无用户覆盖入口</td></tr>
+      <tr><td>弹窗</td><td>命令执行后先完成内部路由，再打开与 <code>/docs</code> 一致的链接弹窗</td><td>无站点选择、无二次确认、无用户覆盖入口</td></tr>
       <tr><td>区域映射</td><td>中国区账号 → 举报中心；国际区账号 → Service Tickets</td><td>站点、locale、终端语言不会改变账号路由</td></tr>
-      <tr><td>外部跳转</td><td>通过系统默认浏览器打开官方 URL</td><td>TUI 只输出轻量已打开状态，不嵌入外部网页</td></tr>
-      <tr><td>降级</td><td>系统浏览器不可用或打开失败</td><td>显示自动路由后的完整 URL，支持 <code>C</code> 复制</td></tr>
+      <tr><td>外部跳转</td><td>用户点击弹窗链接后，通过系统默认浏览器打开官方 URL</td><td>链接可点击；浏览器失败由操作系统处理，不额外弹出第二层提示</td></tr>
+      <tr><td>复制与关闭</td><td><code>Copy link</code> 复制 URL；<code>OK</code> 或 <code>Esc</code> 关闭</td><td>关闭不打开外部页面，也不改变当前 Session</td></tr>
       <tr><td>区域缺失</td><td>账号资料没有有效的注册区域</td><td>显示解析失败提示，不基于当前 IP 猜测，也不打开任何 URL</td></tr>
       <tr><td>数据边界</td><td>举报文本、工单内容和登录态都不经过 CodeArts TUI</td><td>保护 Session 上下文，不把外部服务表单混入 Agent 对话</td></tr>
     </tbody></table></div>
@@ -238,7 +232,7 @@
     <div class="section-title"><span class="num">07</span> &nbsp;状态模型与数据结构</div>
     <div class="code-block"><span class="ck">type</span> AccountRegion = <span class="cs">'china'</span> | <span class="cs">'international'</span>
 <span class="ck">type</span> ReportCenterTarget = AccountRegion
-<span class="ck">type</span> OpenState = <span class="cs">'idle'</span> | <span class="cs">'resolving-region'</span> | <span class="cs">'opened'</span> | <span class="cs">'browser-unavailable'</span> | <span class="cs">'region-unavailable'</span>
+<span class="ck">type</span> OpenState = <span class="cs">'idle'</span> | <span class="cs">'resolving-region'</span> | <span class="cs">'link-ready'</span> | <span class="cs">'link-opened'</span> | <span class="cs">'region-unavailable'</span>
 
 <span class="ck">interface</span> AccountRoute {
   <span class="ct">registrationRegion</span>: AccountRegion <span class="cc">// derived at account registration; no raw IP in TUI</span>
