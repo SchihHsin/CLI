@@ -23,14 +23,11 @@ function close(){overlay.classList.remove('open')}document.querySelector('.close
     [{type:'通用 Skill',name:'质量出口评估',source:'任务执行结果 · 出口标准'}]
   ];
   const options=[['业务线 Skill','迭代风险等级评估','代码变更 · 历史质量 · 现网数据'],['通用 Skill','需求变更解析','需求变更记录'],['通用 Skill','历史缺陷分析','历史缺陷库'],['业务线 Skill','兼容性专项分析','兼容性测试规范'],['业务线 Skill','性能专项分析','性能基线'],['数据 Skill','业务知识检索','业务知识库']];
-  let phase='ready', confirmed=false, running=false, configTarget=0, attached=[];
+  let phase='ready', confirmed=false, running=false, configTarget=0;
   const banner=document.querySelector('.banner'), lower=document.querySelector('.lower'), detail=document.querySelector('#detail'), note=document.querySelector('.connector-note');
   const previousStart=document.querySelector('[data-dialog="start"]'), start=previousStart.cloneNode(true);
   previousStart.replaceWith(start); start.removeAttribute('data-dialog'); start.id='start-analysis';
   const existing=bodies.map(b=>[...b.children]);
-  const config=document.createElement('section'); config.className='analysis-config';
-  config.innerHTML='<div class="config-heading"><div><strong>准备本次分析</strong><span>确认范围与分析依据，也可以补充关注点</span></div><span class="config-state">未分析</span></div><div class="config-fields"><label>本次关注点<textarea id="focus-input" rows="2" placeholder="例如：重点关注命令行兼容性"></textarea></label><div class="attachment"><span>补充材料</span><label class="button upload-label">添加文件<input id="source-files" type="file" multiple hidden></label><div id="file-list">可添加需求说明、测试标准等材料</div></div></div>';
-  banner.before(config);
   banner.innerHTML='<div><div class="statusline"><span class="tag gray" id="analysis-status">等待分析</span></div><h2 id="analysis-title">准备就绪后，启动本次策略分析</h2><p id="analysis-message">确认转测范围，配置各阶段使用的 Skill 与数据，再启动分析。</p></div>';
   const status=document.querySelector('#analysis-status'), titleLine=document.querySelector('#analysis-title'), message=document.querySelector('#analysis-message');
   const legend=document.querySelector('.legend'); legend.textContent='在各阶段配置 Skill 和数据，查看分析进展';
@@ -121,7 +118,6 @@ function close(){overlay.classList.remove('open')}document.querySelector('.close
   }
 
   function openSkills(i){configTarget=i;title.textContent='添加 Skill · '+stageNames[i];body.replaceChildren();const intro=document.createElement('p');intro.className='skill-intro';intro.textContent='选择要添加到该阶段的能力，关联数据会显示在 Skill 下方。';body.append(intro);options.forEach(opt=>{const b=document.createElement('button');b.className='skill-option';b.type='button';const left=document.createElement('span');const name=document.createElement('strong');name.textContent=opt[1];const sub=document.createElement('small');sub.textContent=opt[0]+' · '+opt[2];left.append(name,sub);const action=document.createElement('span');action.textContent=configs[i].some(x=>x.name===opt[1])?'已添加':'+ 添加';b.disabled=configs[i].some(x=>x.name===opt[1]);b.append(left,action);b.onclick=()=>{configs[configTarget].push({type:opt[0],name:opt[1],source:opt[2]});renderSkills();openSkills(configTarget)};body.append(b)});overlay.classList.add('open');document.querySelector('.close').focus()}
-  document.querySelector('#source-files').addEventListener('change',e=>{attached=[...e.target.files].map(f=>f.name);document.querySelector('#file-list').textContent=attached.length?attached.join('、'):'可添加需求说明、测试标准等材料'});
   panels.scope={title:'本次转测范围与输入',body:'<div class="dialog-section"><h3>迭代与转测对象</h3><p>2026-12 月度迭代 · 新需求转测。转测电子流包含 18 条 SR，关联本次迭代项目包。</p></div><div class="dialog-section"><h3>待分析的数据</h3><p>转测电子流、SR 关联用例、专项清单和当前适用的质量标准。</p></div>'};
   panels.standards={title:'当前场景的质量出口标准',body:'<div class="dialog-section"><h3>SR 功能验证</h3><p>转测 SR 需有适用用例覆盖，关联用例完成执行和验证。</p></div><div class="dialog-section"><h3>SR 专项与质量策划</h3><p>适用专项及质量策划要求的测试活动完成，相关结果回收。</p></div><div class="dialog-section"><h3>代码覆盖率与缺陷分析</h3><p>依据当前业务标准评估语句、分支覆盖和缺陷风险。</p></div>'};
   records.coverage.status='高风险 · 待确认策略';records.coverage.result='策略待确认，确认后可生成测试任务；执行结果尚未回收。';
@@ -169,12 +165,11 @@ function close(){overlay.classList.remove('open')}document.querySelector('.close
     if(running)return;
     if(phase!=='ready'){location.reload();return}
     if(!configs[0].length||!configs[1].length||!configs[2].length){setStatus('需要补充','请先配置分析能力','转测输入、风险分析和策略分析阶段各需要至少一个 Skill。');return}
-    running=true;phase='analyzing';start.disabled=true;start.textContent='分析中…';config.querySelector('.config-state').textContent='分析中';
-    const focus=document.querySelector('#focus-input').value.trim();
-    setStatus('分析中','正在获取转测输入','读取转测范围、已配置的数据来源'+(attached.length?'及补充材料':'')+'。');setHead(0,'获取中',true);
-    await wait(1400);reveal(0);setHead(0,'已获取',false);setHead(1,'分析中',true);setStatus('分析中','正在识别风险',focus?'结合质量标准分析，并关注：'+focus:'结合测试场景、质量标准与业务数据识别风险。');
+    running=true;phase='analyzing';start.disabled=true;start.textContent='分析中…';
+    setStatus('分析中','正在获取转测输入','读取转测范围、已配置的数据来源。');setHead(0,'获取中',true);
+    await wait(1400);reveal(0);setHead(0,'已获取',false);setHead(1,'分析中',true);setStatus('分析中','正在识别风险','结合测试场景、质量标准与业务数据识别风险。');
     await wait(1600);if(configs[1].some(x=>x.name==='迭代风险等级评估')){Object.assign(riskInputs,{lines:'860',history:'3',defects:'3',sites:'120',activity:'H'})}reveal(1);setHead(1,'已识别',false);setHead(2,'分析中',true);setStatus('分析中','正在形成测试策略','根据识别出的风险与配置的 Skill 形成应对建议。');
-    await wait(1600);reveal(2);setHead(2,'待确认',false);setHead(3,'待确认',false);setHead(4,'待评估',false);phase='review';running=false;start.disabled=false;start.textContent='重新开始';config.querySelector('.config-state').textContent='分析完成';
+    await wait(1600);reveal(2);setHead(2,'待确认',false);setHead(3,'待确认',false);setHead(4,'待评估',false);phase='review';running=false;start.disabled=false;start.textContent='重新开始';
     setStatus('待确认','已识别 2 项风险，策略等待确认','查看风险依据与建议，确认后再生成任务；执行结果回流后进行质量评估。');note.hidden=false;note.textContent='确认策略后生成任务；任务结果回流后再评估质量出口。';legend.textContent='选择节点，查看关联链路与分析依据';choose('coverage');
     const reviewLink=document.createElement('button');reviewLink.type='button';reviewLink.className='link review-link';reviewLink.textContent='查看风险并确认策略 →';reviewLink.onclick=()=>showNodeDrawer(journey.querySelector('.column:nth-child(2) [data-select="'+selected+'"]'));banner.firstElementChild.append(reviewLink);
 const actions=document.createElement('div');actions.className='strategy-actions';actions.id='strategy-actions';actions.innerHTML='<label for="strategy-edit">当前风险的策略建议</label><textarea id="strategy-edit" rows="2"></textarea><button class="button primary" id="confirm-strategy">确认两项策略并生成任务</button><span>任务尚未创建</span>';detail.append(actions);
