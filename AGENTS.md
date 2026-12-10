@@ -164,6 +164,7 @@
 - Skill 溢出显示修正：阶段只有一个 Skill 时不显示省略号；多个 Skill 时显示 +N，悬浮或键盘聚焦后浮层列出隐藏 Skill 名称和类型。
 - 测试策略工作台阶段图只保留横向滚动；纵向滚动由整体工作区承载。
 - 测试策略工作台将 Agent Space PNG 标志内嵌为优化后的 Base64 Data URI，单独分发 index.html 即可完整预览。
+- 从阶段 Skill 溢出列表打开 Skill 详情时，在详情抽屉标题区提供返回当前阶段 Skill 列表的入口。
 
 - 测试策略工作台调整 Skill 类型图标：通用能力使用 Lucide Library，业务线能力使用拼图图标，数据 Skill 保留数据库图标。
 
