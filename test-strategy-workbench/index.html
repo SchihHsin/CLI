@@ -29,9 +29,7 @@ function close(){overlay.classList.remove('open')}document.querySelector('.close
   const stageNames=['转测输入','风险分析','策略分析','任务执行','质量评估'];
   const agentsByStage=[
     [
-      {name:'转测范围获取 Agent',description:'从转测电子流和迭代项目包整理本次转测 SR 与范围。'},
-      {name:'MR 变更感知 Agent',description:'获取本次转测合入的 MR，整理需求和代码变更对象。'},
-      {name:'问题单获取 Agent',description:'获取迭代关联问题单，供风险分析和质量评估追溯。'}
+      {name:'转测输入 Agent',description:'获取本次迭代项目包、转测 SR、合入 MR 与关联问题单，整理风险分析所需的输入。'}
     ],
     [
       {name:'SR 覆盖与执行 Agent',description:'分析转测 SR 与关联用例，识别无关联用例、未执行和未通过差距。',keys:['coverage']},
@@ -41,23 +39,13 @@ function close(){overlay.classList.remove('open')}document.querySelector('.close
       {name:'质量策划验证 Agent',description:'核对关键项目质量策划提出的额外验证活动及完成情况。'}
     ],
     [
-      {name:'补充测试设计 Agent',description:'针对未覆盖 SR 或未覆盖代码形成补充测试设计策略。',keys:['coverage']},
-      {name:'专项验证策略 Agent',description:'为命令行、YANG、兼容性等适用专项形成验证策略。',keys:['special']},
-      {name:'缺陷风险应对 Agent',description:'针对缺陷分析发现的质量风险形成后续测试和检视活动。'},
-      {name:'质量策划策略 Agent',description:'将项目质量策划中的额外验证要求转成策略。'}
+      {name:'测试策略分析 Agent',description:'汇总各类风险及其依据，形成补充测试设计、专项验证和质量改进策略。'}
     ],
     [
-      {name:'测试设计与脚本 Agent',description:'为未覆盖 SR 或覆盖差距创建测试设计、用例和脚本任务。',keys:['coverage']},
-      {name:'自动化执行 Agent',description:'编排适用的自动化用例执行并回收执行结果。',keys:['coverage']},
-      {name:'人工专项执行 Agent',description:'为命令行等专项创建人工执行任务并跟踪结果。',keys:['special']},
-      {name:'质量改进任务 Agent',description:'跟踪代码检视、DT 补网、RBT 拓展等质量改进活动。'}
+      {name:'测试任务执行 Agent',description:'按已确认策略推进测试设计、脚本、自动化与人工专项任务，并跟踪结果回收。'}
     ],
     [
-      {name:'SR 覆盖与执行评估 Agent',description:'依据 SR 关联用例、执行和通过情况评估功能验证出口。',keys:['coverage']},
-      {name:'专项结果评估 Agent',description:'回收专项执行结果并评估适用专项是否完成。',keys:['special']},
-      {name:'代码覆盖率评估 Agent',description:'对照出口标准评估语句、分支覆盖率及未覆盖位置。'},
-      {name:'迭代缺陷复评 Agent',description:'结合新增问题单和任务闭环情况复评迭代质量风险。'},
-      {name:'质量策划闭环 Agent',description:'确认项目质量策划要求的验证活动已完成并回收结果。'}
+      {name:'质量评估 Agent',description:'汇总 SR 验证、专项执行、代码覆盖率与质量策划结果，对照出口标准评估差距。'}
     ]
   ];
   const configs=[
